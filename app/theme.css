@@ -1,0 +1,110 @@
+/**
+ * Theme System
+ * CSS custom properties for terracotta light and dark themes
+ */
+
+/* Terracotta Theme (Light Mode - Default) */
+:root,
+:root[data-theme="terracotta"] {
+  /* Primary colors */
+  --accent: #d4735a; /* Warm terracotta */
+  --accent-hover: #b85c42; /* Dark terracotta */
+  --accent-light: #fef9f7; /* Soft accent background */
+
+  /* Background and text */
+  --bg: #f8f9fa; /* Page background */
+  --bg-secondary: #ffffff;
+  --bg-elevated: #fef9f7;
+
+  --text: #333; /* Main text */
+  --text-secondary: #666; /* Muted text */
+  --text-muted: #999;
+
+  /* Border */
+  --border: #f0d5cf; /* Standard border */
+  --border-light: #fef9f7;
+  --border-dark: #b85c42;
+
+  /* Muted tones */
+  --muted: #666;
+  --muted-light: #999;
+
+  /* Shadow colors */
+  --shadow-sm: rgba(0, 0, 0, 0.05);
+  --shadow-md: rgba(0, 0, 0, 0.1);
+  --shadow-lg: rgba(0, 0, 0, 0.15);
+
+  /* State colors */
+  --success: #28a745;
+  --warning: #ffc107;
+  --error: #dc3545;
+  --info: #6c757d;
+
+  /* Card gradient */
+  --card-gradient: linear-gradient(
+    to bottom right,
+    rgba(212, 115, 90, 0.85),
+    rgba(184, 92, 66, 0.9)
+  );
+}
+
+/* Dark Terracotta Theme */
+:root[data-theme="dark-terracotta"] {
+  /* Primary colors - warmer, softer terracotta tones for dark mode */
+  --accent: #d4735a; /* Keep terracotta as accent */
+  --accent-hover: #e68970; /* Lighter hover for dark background */
+  --accent-light: #3a2a25; /* Dark accent background */
+
+  /* Background and text */
+  --bg: #1a1410; /* Deep brown-black background */
+  --bg-secondary: #2a1f1a; /* Slightly lighter brown */
+  --bg-elevated: #3a2a25; /* Elevated surfaces */
+
+  --text: #f5e6d3; /* Warm cream text */
+  --text-secondary: #c9b8a0; /* Muted warm text */
+  --text-muted: #8a7a68;
+
+  /* Border */
+  --border: #3a2a25; /* Dark warm border */
+  --border-light: #4a3a30;
+  --border-dark: #2a1f1a;
+
+  /* Muted tones */
+  --muted: #8a7a68;
+  --muted-light: #a89886;
+
+  /* Shadow colors */
+  --shadow-sm: rgba(0, 0, 0, 0.3);
+  --shadow-md: rgba(0, 0, 0, 0.4);
+  --shadow-lg: rgba(0, 0, 0, 0.5);
+
+  /* State colors - adjusted for dark mode */
+  --success: #4caf50;
+  --warning: #ff9800;
+  --error: #f44336;
+  --info: #9e9e9e;
+
+  /* Card gradient */
+  --card-gradient: linear-gradient(
+    to bottom right,
+    rgba(212, 115, 90, 0.75),
+    rgba(58, 42, 37, 0.9)
+  );
+}
+
+/* Base typography styles */
+body {
+  color: var(--text);
+  background-color: var(--bg);
+}
+
+/* Smooth transitions for theme changes */
+:root {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 0.2s;
+}

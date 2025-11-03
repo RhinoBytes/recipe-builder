@@ -1,0 +1,222 @@
+// Cookbook MVP Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum RecipeStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MediaResourceType {
+  IMAGE
+  VIDEO
+}
+
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  bio          String?
+  role         UserRole @default(USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  recipes         Recipe[]
+  reviews         Review[]
+  favoriteRecipes FavoriteRecipe[]
+  media           Media[]
+}
+
+model Recipe {
+  id              String       @id @default(uuid())
+  authorId        String
+  title           String
+  slug            String?      @unique
+  description     String?
+  servings        Int?
+  prepTimeMinutes Int?
+  cookTimeMinutes Int?
+  difficulty      Difficulty?
+  status          RecipeStatus @default(DRAFT)
+  sourceUrl       String?
+  sourceText      String?
+  chefNotes       String?
+  cuisineId       String?
+  averageRating   Decimal?     @db.Decimal(3, 2)
+  reviewCount     Int          @default(0)
+  calories        Int?
+  proteinG        Int?
+  fatG            Int?
+  carbsG          Int?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  author      User                @relation(fields: [authorId], references: [id])
+  cuisine     Cuisine?            @relation(fields: [cuisineId], references: [id])
+  ingredients RecipeIngredient[]
+  steps       RecipeStep[]
+  categories  RecipesCategories[]
+  tags        RecipesTags[]
+  reviews     Review[]
+  favorites   FavoriteRecipe[]
+  allergens   RecipesAllergens[]
+  media       Media[]
+}
+
+model RecipeIngredient {
+  id           String  @id @default(uuid())
+  recipeId     String
+  name         String
+  amount       String?
+  unit         String?
+  size         String?
+  preparation  String?
+  notes        String?
+  groupName    String?
+  isOptional   Boolean @default(false)
+  displayOrder Int     @default(0)
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model RecipeStep {
+  id          String  @id @default(uuid())
+  recipeId    String
+  stepNumber  Int
+  instruction String
+  groupName   String?
+  isOptional  Boolean @default(false)
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model Cuisine {
+  id      String   @id @default(uuid())
+  name    String   @unique
+  recipes Recipe[]
+}
+
+model Category {
+  id       String              @id @default(uuid())
+  name     String              @unique
+  parentId String?
+  parent   Category?           @relation("CategoryToParent", fields: [parentId], references: [id])
+  children Category[]          @relation("CategoryToParent")
+  recipes  RecipesCategories[]
+}
+
+model RecipesCategories {
+  recipeId   String
+  categoryId String
+
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id])
+
+  @@id([recipeId, categoryId])
+}
+
+model Tag {
+  id      String        @id @default(uuid())
+  name    String        @unique
+  recipes RecipesTags[]
+}
+
+model RecipesTags {
+  recipeId String
+  tagId    String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id])
+
+  @@id([recipeId, tagId])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  recipeId  String
+  userId    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model FavoriteRecipe {
+  userId    String
+  recipeId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+}
+
+model Allergen {
+  id      String             @id @default(uuid())
+  name    String             @unique
+  recipes RecipesAllergens[]
+}
+
+model RecipesAllergens {
+  recipeId   String
+  allergenId String
+
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  allergen Allergen @relation(fields: [allergenId], references: [id])
+
+  @@id([recipeId, allergenId])
+}
+
+model Media {
+  id               String              @id @default(uuid())
+  publicId         String              @unique
+  url              String
+  secureUrl        String?
+  mimeType         String
+  size             Int
+  width            Int?
+  height           Int?
+  originalFilename String?
+  folder           String?
+  altText          String?
+  caption          String?
+  resourceType     MediaResourceType   @default(IMAGE)
+  userId           String
+  recipeId         String?
+  isProfileAvatar  Boolean             @default(false)
+  isPrimary        Boolean             @default(false)
+  createdAt        DateTime            @default(now())
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe? @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([recipeId])
+  @@index([publicId])
+  @@index([userId, isProfileAvatar])
+  @@index([recipeId, isPrimary])
+}
